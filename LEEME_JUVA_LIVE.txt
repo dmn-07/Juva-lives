@@ -1,0 +1,82 @@
+JUVA LIVE — MARCADOR REMOTO
+===========================
+
+ARCHIVOS
+- juva_live.html: aplicación de control y gráfico transparente.
+
+QUÉ HACE
+- Control desde un segundo celular.
+- Gráfico transparente para superponer en Streamlabs Mobile.
+- Suma/resta puntos, deshacer, cerrar set, sumar sets y reiniciar partido.
+- Permite cargar el logo JPG/PNG y nombres de equipos.
+- Sincroniza los datos entre dispositivos mediante Firebase Realtime Database.
+
+IMPORTANTE
+El archivo no queda publicado en Internet automáticamente. Para usarlo como URL en Streamlabs,
+primero hay que publicarlo en un hosting HTTPS (por ejemplo, GitHub Pages). No alcanza con abrir
+el archivo localmente en el celular: el iPad necesita poder abrir la URL pública del gráfico.
+
+CONFIGURACIÓN DE FIREBASE (una sola vez)
+1. Entrá a https://console.firebase.google.com/ e iniciá sesión.
+2. Creá un proyecto llamado, por ejemplo, juva-live.
+3. En Authentication > Sign-in method, activá Anonymous.
+4. En Realtime Database, creá una base de datos.
+5. Copiá la URL de Realtime Database (databaseURL).
+6. En Project settings > General > Your apps, agregá una aplicación Web y copiá el objeto
+   Firebase config (apiKey, authDomain, databaseURL, projectId, appId, etc.).
+7. En Realtime Database > Rules, usá estas reglas:
+   {
+     "rules": {
+       ".read": "auth != null",
+       ".write": "auth != null"
+     }
+   }
+8. Publicá juva_live.html en un hosting HTTPS.
+
+SEGURIDAD
+Estas reglas requieren inicio de sesión anónimo, pero cualquier persona que obtenga el enlace
+de la aplicación puede autenticarse anónimamente y acceder a esta base de datos. Usá un proyecto
+Firebase dedicado solo a JUVA LIVE, no reutilices bases de datos con información privada. No
+publiques el enlace de control en redes; compartilo solo con quienes operen el marcador. Para
+un sistema de producción conviene agregar controles de acceso más estrictos.
+
+PUBLICAR CON GITHUB PAGES
+1. Creá un repositorio nuevo en GitHub.
+2. Subí juva_live.html y renombralo a index.html.
+3. En el repositorio, abrí Settings > Pages.
+4. En Build and deployment, elegí Deploy from a branch.
+5. Elegí la rama main y la carpeta /(root), y guardá.
+6. Esperá a que GitHub Pages publique el sitio. La URL tendrá formato:
+   https://TU-USUARIO.github.io/NOMBRE-DEL-REPOSITORIO/
+
+PRIMERA CONFIGURACIÓN DEL MARCADOR
+1. Abrí la URL pública normal en el segundo celular (control).
+2. En Firebase Web Config, pegá el objeto JSON de configuración.
+3. Tocá “Conectar / guardar configuración”.
+4. Confirmá que aparezca “Conectado”.
+5. Cargá el logo JPG de JUVA, nombres de los equipos y categoría.
+6. Tocá “Copiar instrucciones del enlace”. El enlace del gráfico incluye la configuración
+   necesaria para que el iPad se conecte también.
+
+CONFIGURAR STREAMLABS EN EL IPAD
+1. Abrí Streamlabs Mobile y creá una escena personalizada en horizontal.
+2. Agregá la cámara y encuadrá la cancha.
+3. En Layers > Add Layers > Custom Item, elegí URL (el nombre puede variar según versión).
+4. Pegá el enlace de gráfico copiado desde el celular. Es el enlace que termina en ?mode=overlay&cfg=...
+5. Ajustá el tamaño y ubicación del gráfico. El fondo de la página es transparente.
+6. Guardá la escena y hacé una prueba privada/no listada antes del partido.
+
+OPERACIÓN DURANTE EL PARTIDO
+- +1: suma un punto al equipo correspondiente.
+- −1: corrige un punto cargado por error.
+- Deshacer: recupera el estado anterior a la última acción.
+- Cerrar set: confirma el ganador del set según el tanteador, suma un set y reinicia los puntos.
+- Nuevo partido: Reiniciar partido completo.
+
+NOTAS
+- El marcador no decide automáticamente cuándo termina un set: la persona que opera debe verificar
+  el tanteador y tocar “Cerrar set”.
+- Está preparado para sets consecutivos; el quinto set se administra igual que los anteriores.
+- El archivo necesita Internet para cargar Firebase y sincronizar los dispositivos.
+- La compatibilidad exacta de “Custom Item > URL” puede variar según versión de Streamlabs Mobile.
+  Si no aparece esa opción, actualizá la app y revisá las opciones de Custom Item.

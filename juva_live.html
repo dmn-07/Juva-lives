@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>JUVA LIVE · Marcador</title>
+<style>
+:root{--wine:#76243e;--green:#176344;--ink:#11151a;--muted:#aab1b8;--line:#303942}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#101419;color:#f5f7f8}
+button,input,select{font:inherit}button{border:0;border-radius:10px;padding:12px 15px;font-weight:700;cursor:pointer;background:var(--wine);color:white}
+button.secondary{background:#29323b}button.green{background:var(--green)}button.warn{background:#63303a}
+.wrap{max-width:900px;margin:auto;padding:16px}.top{display:flex;align-items:center;gap:12px;margin-bottom:16px}.brand{width:52px;height:52px;object-fit:contain;border-radius:8px;background:#20262c}.brand.placeholder{display:grid;place-items:center;font-weight:900;background:var(--wine)}
+h1{font-size:20px;margin:0}.sub{color:var(--muted);font-size:12px;margin-top:4px}
+.panel{background:#1a2026;border:1px solid #303942;border-radius:16px;padding:16px;margin:12px 0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{display:block;color:#c4cbd1;font-size:12px;margin:10px 0 5px}input,select{width:100%;background:#0f1419;border:1px solid #3b4650;color:white;border-radius:9px;padding:12px}
+.scoreboard{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;background:#111820;border:1px solid #39434c;border-radius:14px;padding:16px}
+.team{text-align:center}.teamname{font-size:clamp(13px,3vw,20px);font-weight:800;letter-spacing:.06em}.score{font-size:clamp(52px,12vw,88px);font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums}.sets{font-size:13px;color:#c2cbd2;margin-top:5px}.vs{font-size:12px;color:#77828d;font-weight:800}
+.setline{text-align:center;color:#c9d1d8;font-size:12px;margin-top:13px;letter-spacing:.12em}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:12px}.side{background:#202830;border-radius:13px;padding:12px;text-align:center}.side h3{margin:2px 0 12px;font-size:14px}.btnrow{display:flex;gap:8px}.btnrow button{flex:1}.point{font-size:18px;padding:16px}
+.small{font-size:12px;color:var(--muted);line-height:1.5}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.status{font-size:12px;color:#9fb5a8;min-height:18px;margin-top:8px}
+.overlay-page{background:transparent;min-height:100vh;display:flex;align-items:flex-start;justify-content:flex-start;padding:2.2vw}
+.overlay{display:flex;align-items:stretch;min-width:min(680px,96vw);max-width:96vw;background:rgba(13,17,21,.94);border:2px solid rgba(255,255,255,.16);border-left:9px solid var(--wine);border-radius:12px;overflow:hidden;box-shadow:0 4px 22px #0008}
+.ovlogo{width:76px;display:grid;place-items:center;background:#20262c;padding:8px}.ovlogo img{max-width:100%;max-height:64px;object-fit:contain}.ovlogo b{font-size:28px}
+.ovmain{flex:1;padding:9px 16px 8px}.ovtop{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#cbd3da;letter-spacing:.1em;font-weight:800}.live{color:#fff;background:#b51f39;padding:4px 8px;border-radius:4px;font-size:10px}
+.ovteams{display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:center;margin-top:7px}.ovteam:last-child{text-align:right}.ovname{font-size:clamp(13px,2vw,19px);font-weight:900}.ovscore{font-size:clamp(29px,4vw,48px);font-weight:900;line-height:1.05;font-variant-numeric:tabular-nums}.ovsets{font-size:11px;color:#c1c9d0}.ovvs{font-size:11px;color:#9da7b0}.ovbottom{font-size:10px;color:#b7c0c8;letter-spacing:.1em;margin-top:5px;text-align:center}
+.hidden{display:none!important}
+@media(max-width:520px){.grid,.controls{grid-template-columns:1fr}.overlay{min-width:96vw}.ovlogo{width:55px}.ovmain{padding:8px}.ovteams{gap:8px}}
+</style>
+</head>
+<body>
+<div id="controller" class="wrap">
+ <div class="top"><div id="logoThumb" class="brand placeholder">J</div><div><h1>JUVA LIVE · Control de partido</h1><div class="sub">Panel remoto de tanteador · Vóley</div></div></div>
+ <div class="panel">
+  <div class="scoreboard">
+   <div class="team"><div class="teamname" id="homeDisplay">JUVA</div><div class="score" id="homeScore">0</div><div class="sets">SETS <b id="homeSets">0</b></div></div>
+   <div class="vs">VS</div>
+   <div class="team"><div class="teamname" id="awayDisplay">VISITANTE</div><div class="score" id="awayScore">0</div><div class="sets">SETS <b id="awaySets">0</b></div></div>
+  </div>
+  <div class="setline" id="setDisplay">SET 1 · PARTIDO EN CURSO</div>
+ </div>
+ <div class="panel">
+  <h3 style="margin:0 0 8px">Sumar puntos</h3>
+  <div class="controls">
+   <div class="side"><h3 id="homeControlName">JUVA</h3><div class="btnrow"><button class="point" onclick="change('home',-1)">−1</button><button class="point green" onclick="change('home',1)">+1</button></div></div>
+   <div class="side"><h3 id="awayControlName">VISITANTE</h3><div class="btnrow"><button class="point" onclick="change('away',-1)">−1</button><button class="point green" onclick="change('away',1)">+1</button></div></div>
+  </div>
+  <div class="actions"><button class="secondary" onclick="undo()">↶ Deshacer última acción</button><button class="green" onclick="closeSet()">Cerrar set y pasar al siguiente</button></div>
+  <div class="small" style="margin-top:10px">Al cerrar el set, el panel asigna el set al equipo con más puntos y reinicia el tanteador. Revisá el resultado antes de confirmar.</div>
+ </div>
+ <div class="panel">
+  <h3 style="margin:0 0 8px">Datos del partido</h3>
+  <div class="grid"><div><label>Equipo local</label><input id="homeName" value="JUVA" maxlength="18" oninput="updateNames()"></div><div><label>Equipo visitante</label><input id="awayName" value="VISITANTE" maxlength="18" oninput="updateNames()"></div></div>
+  <label>Nombre del torneo / categoría (opcional)</label><input id="competition" placeholder="Ej. Sub-18 · Torneo Metropolitano" maxlength="45" oninput="updateNames()">
+  <label>Logo de JUVA (JPG o PNG)</label><input type="file" id="logoFile" accept="image/jpeg,image/png" onchange="loadLogo(event)">
+  <div class="actions"><button class="secondary" onclick="resetPoints()">Reiniciar puntos</button><button class="warn" onclick="resetMatch()">Reiniciar partido completo</button></div>
+ </div>
+ <div class="panel">
+  <h3 style="margin:0 0 8px">Conexión entre los dos celulares y el iPad</h3>
+  <p class="small">Para que el celular controle el tanteador y el iPad lo muestre en Streamlabs, ambos deben conectarse a la misma base de datos Firebase. Esta configuración se hace una sola vez.</p>
+  <label>Firebase Web Config (JSON)</label><textarea id="firebaseConfig" rows="5" style="width:100%;background:#0f1419;color:white;border:1px solid #3b4650;border-radius:9px;padding:10px" placeholder='{"apiKey":"...","authDomain":"...","databaseURL":"https://...-default-rtdb.firebaseio.com","projectId":"...","appId":"..."}'></textarea>
+  <div class="actions"><button onclick="connectFirebase()">Conectar / guardar configuración</button><button class="secondary" onclick="copyOverlay()">Copiar instrucciones del enlace</button></div>
+  <div class="status" id="status">Modo local: los cambios se ven solo en este dispositivo hasta configurar Firebase.</div>
+ </div>
+ <div class="panel small"><b>Enlaces de esta aplicación</b><br>Control: abrí este archivo o su URL normalmente.<br>Gráfico transparente: agregá <code>?mode=overlay</code> al final de la URL publicada y usá ese enlace en la capa URL de Streamlabs.</div>
+</div>
+<div id="overlayPage" class="overlay-page hidden">
+ <div class="overlay">
+  <div class="ovlogo" id="ovLogo"><b>J</b></div>
+  <div class="ovmain">
+   <div class="ovtop"><span id="ovCompetition">JUVA VOLEY</span><span class="live">● EN VIVO</span></div>
+   <div class="ovteams">
+    <div class="ovteam"><div class="ovname" id="ovHomeName">JUVA</div><div class="ovscore" id="ovHomeScore">0</div><div class="ovsets">SETS <b id="ovHomeSets">0</b></div></div>
+    <div class="ovvs">VS</div>
+    <div class="ovteam"><div class="ovname" id="ovAwayName">VISITANTE</div><div class="ovscore" id="ovAwayScore">0</div><div class="ovsets">SETS <b id="ovAwaySets">0</b></div></div>
+   </div>
+   <div class="ovbottom" id="ovSet">SET 1</div>
+  </div>
+ </div>
+</div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script>
+const defaults={homeName:"JUVA",awayName:"VISITANTE",competition:"",home:0,away:0,homeSets:0,awaySets:0,setNo:1,logo:""};
+let state={...defaults},history=[],db=null,ref=null,writing=false;
+const $=id=>document.getElementById(id);
+const params=new URLSearchParams(location.search),isOverlay=params.get("mode")==="overlay";
+if(isOverlay){$("controller").classList.add("hidden");$("overlayPage").classList.remove("hidden");document.body.className="overlay-page";}
+function render(){
+ const s=state;
+ ["homeName","awayName","competition"].forEach(k=>{if($(k)&&document.activeElement!==$(k))$(k).value=s[k]||""});
+ $("homeDisplay").textContent=$("homeControlName").textContent=s.homeName;
+ $("awayDisplay").textContent=$("awayControlName").textContent=s.awayName;
+ $("homeScore").textContent=s.home;$("awayScore").textContent=s.away;
+ $("homeSets").textContent=s.homeSets;$("awaySets").textContent=s.awaySets;
+ $("setDisplay").textContent=`SET ${s.setNo} · PARTIDO EN CURSO`;
+ $("ovHomeName").textContent=s.homeName;$("ovAwayName").textContent=s.awayName;
+ $("ovHomeScore").textContent=s.home;$("ovAwayScore").textContent=s.away;
+ $("ovHomeSets").textContent=s.homeSets;$("ovAwaySets").textContent=s.awaySets;
+ $("ovSet").textContent=`SET ${s.setNo} · ${s.homeSets} — ${s.awaySets}`;
+ $("ovCompetition").textContent=s.competition||"JUVA VOLEY";
+ if(s.logo){$("logoThumb").className="brand";$("logoThumb").innerHTML="";$("logoThumb").style.backgroundImage=`url(${s.logo})`;$("logoThumb").style.backgroundSize="contain";$("logoThumb").style.backgroundRepeat="no-repeat";$("logoThumb").style.backgroundPosition="center";$("ovLogo").innerHTML=`<img alt="Logo JUVA" src="${s.logo}">`;}
+}
+function persist(){render();if(db&&!writing){writing=true;ref.set(state).catch(e=>status("Error al sincronizar: "+e.message)).finally(()=>writing=false)}}
+function status(t){$("status").textContent=t}
+function change(team,delta){history.push({...state});state[team]=Math.max(0,state[team]+delta);persist()}
+function undo(){if(!history.length){status("No hay acciones para deshacer.");return}state=history.pop();persist()}
+function updateNames(){state.homeName=$("homeName").value.trim()||"JUVA";state.awayName=$("awayName").value.trim()||"VISITANTE";state.competition=$("competition").value.trim();persist()}
+function loadLogo(e){const f=e.target.files[0];if(!f)return;if(f.size>5*1024*1024){status("El logo supera 5 MB. Elegí una imagen más liviana.");return}const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const c=document.createElement("canvas"),scale=Math.min(1,700/img.width,700/img.height);c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);c.getContext("2d").drawImage(img,0,0,c.width,c.height);state.logo=c.toDataURL("image/jpeg",.82);persist()};img.src=r.result};r.readAsDataURL(f)}
+function resetPoints(){if(!confirm("¿Reiniciar los puntos del set actual?"))return;history.push({...state});state.home=0;state.away=0;persist()}
+function closeSet(){if(state.home===state.away){alert("El set no puede cerrarse empatado.");return}if(!confirm(`¿Cerrar el set ${state.setNo}? ${state.homeName} ${state.home} - ${state.away} ${state.awayName}`))return;history.push({...state});if(state.home>state.away)state.homeSets++;else state.awaySets++;state.home=0;state.away=0;state.setNo++;persist()}
+function resetMatch(){if(!confirm("¿Seguro que querés borrar el resultado y reiniciar el partido?"))return;history.push({...state});state={...state,home:0,away:0,homeSets:0,awaySets:0,setNo:1};persist()}
+async function connectFirebase(){
+ let cfg;try{cfg=JSON.parse($("firebaseConfig").value)}catch(e){status("El JSON no es válido. Copiá el objeto Web Config completo.");return}
+ if(!cfg.databaseURL||!cfg.apiKey){status("Faltan apiKey o databaseURL en la configuración.");return}
+ try{localStorage.setItem("juvaFirebaseConfig",JSON.stringify(cfg));if(!firebase.apps.length)firebase.initializeApp(cfg);await firebase.auth().signInAnonymously();db=firebase.database();ref=db.ref("juvaLive/match");const snap=await ref.once("value");if(snap.exists())state={...defaults,...snap.val()};else await ref.set(state);ref.on("value",snap=>{if(snap.exists()){state={...defaults,...snap.val()};render()}});status("Conectado. Los cambios se sincronizan entre dispositivos.");render()}catch(e){status("No se pudo conectar: "+e.message)}
+}
+function copyOverlay(){let u=location.href.split("?")[0]+"?mode=overlay";try{const cfg=JSON.parse($("firebaseConfig").value);u+="&cfg="+btoa(unescape(encodeURIComponent(JSON.stringify(cfg))))}catch(e){}navigator.clipboard?.writeText(u);alert("Enlace del gráfico (copialo completo):\\n"+u)}
+try{const saved=localStorage.getItem("juvaFirebaseConfig");if(saved)$("firebaseConfig").value=saved}catch(e){}
+render();
+if(isOverlay){try{let cfg=null;const encoded=params.get("cfg");if(encoded)cfg=JSON.parse(decodeURIComponent(escape(atob(encoded))));if(!cfg){const saved=localStorage.getItem("juvaFirebaseConfig");if(saved)cfg=JSON.parse(saved)}if(cfg){firebase.initializeApp(cfg);firebase.auth().signInAnonymously().then(()=>{db=firebase.database();db.ref("juvaLive/match").on("value",snap=>{if(snap.exists()){state={...defaults,...snap.val()};render()}})}).catch(()=>{})}}catch(e){}}
+</script>
+</body></html>
